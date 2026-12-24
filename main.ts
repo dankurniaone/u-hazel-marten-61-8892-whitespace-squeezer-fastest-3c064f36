@@ -6,7 +6,9 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 // state: 0 = at line start (blanks drop), 1 = in content,
 //        2 = one blank run seen after content (emit one space if more
 //            content follows on this line, drop it at LF or end of file)
-const name = readdirSync("/input")[0];
+// Pick the .in file by suffix rather than directory order, so a stray
+// entry in /input can never be mistaken for the test input.
+const name = readdirSync("/input").find((f) => f.endsWith(".in"));
 const b = readFileSync("/input/" + name);
 const n = b.length;
 
