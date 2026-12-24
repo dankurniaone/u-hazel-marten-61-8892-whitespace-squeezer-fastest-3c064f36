@@ -7,8 +7,13 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 //        2 = one blank run seen after content (emit one space if more
 //            content follows on this line, drop it at LF or end of file)
 // Pick the .in file by suffix rather than directory order, so a stray
-// entry in /input can never be mistaken for the test input.
-const name = readdirSync("/input").find((f) => f.endsWith(".in"));
+// entry in /input can never be mistaken for the test input. Sorting the
+// tiny listing makes the pick deterministic even if more than one .in
+// file is present, since readdir order depends on the filesystem; with
+// the contracted single input it costs nothing measurable. Fail loudly
+// when there is no .in file instead of reading "/input/undefined".
+const name = readdirSync("/input").filter((f) => f.endsWith(".in")).sort()[0];
+if (!name) throw new Error("no .in file in /input");
 const b = readFileSync("/input/" + name);
 const n = b.length;
 
